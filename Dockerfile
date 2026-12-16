@@ -151,6 +151,12 @@ FROM builder AS ngrok
 RUN helper-curl tar ngrok \
     https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-linux-@GOARCH.tgz
 
+# https://github.com/hatoo/oha/releases
+FROM builder AS oha
+ARG OHA_VERSION=1.17.0
+RUN helper-curl bin oha \
+    https://github.com/hatoo/oha/releases/download/v$OHA_VERSION/oha-linux-@GOARCH
+
 # https://github.com/derailed/popeye/releases
 FROM builder AS popeye
 RUN helper-curl tar popeye \
@@ -243,6 +249,7 @@ COPY --from=kubeseal    /usr/local/bin/kubeseal       /usr/local/bin
 COPY --from=kustomize   /usr/local/bin/kustomize      /usr/local/bin
 COPY --from=minikube    /usr/local/bin/minikube       /usr/local/bin
 COPY --from=ngrok       /usr/local/bin/ngrok          /usr/local/bin
+COPY --from=oha         /usr/local/bin/oha            /usr/local/bin
 COPY --from=popeye      /usr/local/bin/popeye         /usr/local/bin
 COPY --from=regctl      /usr/local/bin/regctl         /usr/local/bin
 COPY --from=skaffold    /usr/local/bin/skaffold       /usr/local/bin
@@ -351,6 +358,7 @@ RUN ( \
     echo "kustomize $(kustomize version | head -n1)" ;\
     minikube version | head -n1 ;\
     ngrok version ;\
+    oha --version ;\
     echo "popeye $(popeye version | grep Version)" ;\
     echo "regctl $(regctl version --format={{.VCSTag}})" ;\
     echo "skaffold $(skaffold version)" ;\
